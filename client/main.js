@@ -7,7 +7,7 @@ import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
-import {buildHouse,colliders,solids} from './house.js';
+import {buildHouse,colliders,solids,doors} from './house.js';
 const $=id=>document.getElementById(id);
 const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.7;document.body.append(ren.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,500);
@@ -34,7 +34,7 @@ function chibi(slot){const g=new T.Group(),mat=c=>new T.MeshStandardMaterial({co
  for(const s of [-1,1]){part(S(.05),0x222222,s*.11,1.08,.29);part(C,0x2b3d66,s*.12,.18,0);part(C,COL[slot],s*.3,.6,0).rotation.z=s*.5}
  scene.add(g);return g}
 const socket=io(import.meta.env.VITE_SERVER_URL||undefined),others=new Map(),me={x:-2,y:0,z:10,r:Math.PI,vy:0},keys={};
-let room=null,myName='',avatar=chibi(0),yaw=0,pitch=.55,paused=false,slot=0;
+let room=null,myName='',avatar=chibi(0),yaw=0,pitch=.55,paused=false,slot=0,cameraMode='third';
 const characterNames=['Doremon','Nobita','Shizuka','Gian','Suneo'];
 let selected=0;
 let round={phase:'lobby',endsAt:0,players:[]};
@@ -42,7 +42,7 @@ const cards=[...document.querySelectorAll('.character')];
 let occupiedSlots=new Set();
 function refreshCards(){cards.forEach((c,i)=>{c.classList.toggle('selected',i===selected);c.classList.toggle('taken',occupiedSlots.has(i));c.disabled=occupiedSlots.has(i);c.setAttribute('aria-pressed',String(i===selected));});$('picked').textContent=characterNames[selected]+(occupiedSlots.has(selected)?' · occupied':' chuna');}
 cards.forEach((c,i)=>c.onclick=()=>{if(c.classList.contains('taken'))return;selected=i;refreshCards()});
-const done=res=>{if(!res.ok){$('msg').textContent=res.error;room=null;$('menu').hidden=false;if(res.taken)occupiedSlots=new Set(res.taken);refreshCards();return}room=res.code;$('menu').hidden=true;$('hud').hidden=$('room').hidden=false;$('playhint').hidden=false;$('room').textContent='ROOM · '+room};
+const done=res=>{if(!res.ok){$('msg').textContent=res.error;room=null;$('menu').hidden=false;if(res.taken)occupiedSlots=new Set(res.taken);refreshCards();return}room=res.code;$('menu').hidden=true;$('hud').hidden=$('room').hidden=$('viewmode').hidden=false;$('playhint').hidden=false;$('room').textContent='ROOM · '+room;updateCameraLabel()};
 $('create').onclick=()=>{myName=$('name').value||'Player';socket.emit('create',myName,selected,done)};
 $('join').onclick=()=>{myName=$('name').value||'Player';socket.emit('join',$('code').value,myName,selected,done)};
 socket.on('connect',()=>{if(room)socket.emit('join',room,myName,selected,done)});
@@ -60,11 +60,14 @@ function renderRound(){if(!$('hud')||$('hud').hidden)return;const meState=round.
 function showToast(text){const t=$('toast');t.textContent=text;t.hidden=false;clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.hidden=true,2500)}
 setInterval(()=>{if(round.phase==='playing')renderRound()},1000);
 $('room').onclick=async()=>{if(!room)return;try{await navigator.clipboard.writeText(room);showToast('Room code copy ho gaya: '+room)}catch{showToast('Room code: '+room)}};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code==='Space'&&me.y===0)me.vy=4;if(e.code==='Escape')paused=!paused});
+function updateCameraLabel(){$('viewmode').textContent=cameraMode==='first'?'FIRST PERSON · 1':'THIRD PERSON · 3'}
+function setCamera(mode){cameraMode=mode;avatar.visible=mode==='third';updateCameraLabel();showToast(mode==='first'?'First-person view · 1':'Third-person view · 3')}
+function interactDoor(){let nearest=null,best=2.35;for(const d of doors){const distance=Math.hypot(me.x-d.x,me.z-d.z);if(distance<best){best=distance;nearest=d}}if(!nearest){showToast('Door ke paas jao, phir E dabao');return}nearest.open=!nearest.open;showToast(nearest.name+' door '+(nearest.open?'khul gaya':'band ho gaya'))}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code==='Space'&&me.y===0)me.vy=4;if(e.code==='Escape')paused=!paused;if(e.code==='KeyV')setCamera(cameraMode==='first'?'third':'first');if(e.code==='Digit1')setCamera('first');if(e.code==='Digit3')setCamera('third');if(e.code==='KeyE'&&room)interactDoor()});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 ren.domElement.onclick=()=>{paused=false;ren.domElement.requestPointerLock()};
 addEventListener('mousemove',e=>{if(!document.pointerLockElement)return;yaw-=e.movementX*.0025;pitch=T.MathUtils.clamp(pitch+e.movementY*.002,.1,1.35)});
-const blocked=(x,z)=>colliders.some(b=>b.max.y>.2&&x>b.min.x-.25&&x<b.max.x+.25&&z>b.min.z-.25&&z<b.max.z+.25);
+const blocked=(x,z)=>colliders.some(b=>b.max.y>.2&&x>b.min.x-.25&&x<b.max.x+.25&&z>b.min.z-.25&&z<b.max.z+.25)||doors.some(d=>{const across=d.axis==='z'?Math.abs(z-d.z):Math.abs(x-d.x),normal=d.axis==='z'?Math.abs(x-d.x):Math.abs(z-d.z);return !d.open&&d.progress<.72&&across<.88&&normal<.48});
 const ray=new T.Raycaster(),head=new T.Vector3(),dir=new T.Vector3(),clock=new T.Clock();let sent=0;
 ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
@@ -72,10 +75,12 @@ ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
   const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;
   if(!blocked(me.x+dx,me.z))me.x+=dx;if(!blocked(me.x,me.z+dz))me.z+=dz;me.r=Math.atan2(dx,dz)}
  me.vy-=12*dt;me.y=Math.max(0,me.y+me.vy*dt);if(!me.y)me.vy=0;
+ for(const d of doors){const target=d.open?1:0;d.progress=T.MathUtils.damp(d.progress,target,8,dt);d.panels[0].position.x=-.42-d.progress*.9;d.panels[1].position.x=.42+d.progress*.9}
  avatar.position.set(me.x,me.y,me.z);avatar.rotation.y=me.r;
  for(const {g,p} of others.values()){g.position.lerp(head.set(p.x,p.y,p.z),.25);g.rotation.y=p.r}
- head.set(me.x,me.y+1.2,me.z);dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
- ray.set(head,dir);ray.far=4.5;const hit=ray.intersectObjects(solids)[0];cam.position.copy(head).addScaledVector(dir,hit?Math.max(.4,hit.distance-.15):4.5);cam.lookAt(head);
+ head.set(me.x,me.y+(cameraMode==='first'?1.58:1.2),me.z);dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+ if(cameraMode==='first'){cam.position.copy(head);cam.lookAt(head.clone().addScaledVector(dir,-8))}
+ else{ray.set(head,dir);ray.far=4.5;const hit=ray.intersectObjects(solids)[0];cam.position.copy(head).addScaledVector(dir,hit?Math.max(.4,hit.distance-.15):4.5);cam.lookAt(head)}
  dust.position.y=Math.sin(clock.elapsedTime*.3)*.1;
  if(room&&(sent+=dt)>.066){sent=0;socket.emit('move',me)}
  comp.render()});
