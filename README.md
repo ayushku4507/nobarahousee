@@ -11,7 +11,7 @@ npm install
 npm run server
 ```
 
-In a second terminal run `npm run client` and open `http://localhost:5173`. Controls: click the scene to capture the mouse, WASD to move, mouse to look, `V` to toggle first/third-person view (`1` first person, `3` third person), `E` to slide a nearby door, Shift to sprint, Space to jump, Esc to pause/release the mouse. Create a room and share its 5-character code with friends on the same server.
+In a second terminal run `npm run client` and open `http://localhost:5173`. Controls: click the scene to capture the mouse, WASD or arrow keys to move, mouse to look, `V` to toggle first/third-person view (`1` first person, `3` third person), `E` to slide a nearby door, Shift to sprint, Space to jump, Esc to pause/release the mouse. Select Solo to play against a house-aware bot that moves at normal player speed. Create a room and share its 5-character code with friends on the same server.
 
 ## Deploy
 
@@ -25,7 +25,7 @@ Import the repository into Vercel after the persistent server is live. Build com
 
 ## Prototype status
 
-The ZIP supplied a multiplayer movement prototype with a simple Japanese house. This release adds character selection with unique server-side slots, a responsive lobby, seeker/hider roles, a 90-second round, proximity catching, and win state messages. The house now has a more detailed Japanese family-home interior, furnished rooms, shoji screens, sliding doors, and keyboard-operated first/third-person views. Internet photo references are listed in [ART_REFERENCES.md](ART_REFERENCES.md); the game geometry and textures are generated in Three.js. Touch controls, sound, rematch, and expanded game rules are future work.
+The ZIP supplied a multiplayer movement prototype with a simple Japanese house. This release adds character selection with unique server-side slots, a responsive lobby, seeker/hider roles, a 90-second round, proximity catching, and win state messages. The house now has a more detailed Japanese family-home interior, furnished rooms, shoji screens, sliding doors, garden ponds, and a tall solid boundary wall. Solo mode adds a house-aware bot at normal player speed. Arrow keys work alongside WASD, and first/third-person views remain keyboard-operated. Internet photo references are listed in [ART_REFERENCES.md](ART_REFERENCES.md); the game geometry and textures are generated in Three.js. Touch controls, sound, rematch, and expanded game rules are future work.
 
 Run the existing room tests with `npm test`.
 
