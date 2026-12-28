@@ -146,23 +146,23 @@ export function buildHouse(scene){
  shrub(-11.6,2.9,.9);shrub(11.5,3,.92);shrub(-10.7,-10.8,.8);shrub(10.6,-10.6,.85);
  // Continuous, tall concrete boundary with an iron gate. Every segment is a collider.
  const boundary=mat(0xaaa99f,.92,{map:canvasTexture(0xb4b3aa,'wall',2,1)});
- box(28,2.5,.2,boundary,0,1.25,-14,{solid:true});
- box(.2,2.5,28,boundary,-14,1.25,0,{solid:true});box(.2,2.5,28,boundary,14,1.25,0,{solid:true});
- box(11.5,2.5,.2,boundary,-8.25,1.25,14,{solid:true});box(11.5,2.5,.2,boundary,8.25,1.25,14,{solid:true});
- box(5,.16,.18,darkWood,0,1.05,13.94,{solid:true});
- for(const x of [-2.4,-1.2,0,1.2,2.4])box(.09,2.1,.1,trim,x,1.15,13.94,{solid:true});
- box(5.1,.12,.14,trim,0,2.2,13.94,{solid:true});
+ box(34,2.5,.2,boundary,0,1.25,-15,{solid:true});
+ box(.2,2.5,30,boundary,-17,1.25,0,{solid:true});box(.2,2.5,30,boundary,17,1.25,0,{solid:true});
+ box(14.5,2.5,.2,boundary,-9.75,1.25,15,{solid:true});box(14.5,2.5,.2,boundary,9.75,1.25,15,{solid:true});
+ box(5,.16,.18,darkWood,0,1.05,14.94,{solid:true});
+ for(const x of [-2.4,-1.2,0,1.2,2.4])box(.09,2.1,.1,trim,x,1.15,14.94,{solid:true});
+ box(5.1,.12,.14,trim,0,2.2,14.94,{solid:true});
  // Narrow neighborhood road and utility poles outside the yard.
- floor(-22,22,14.15,18.5,mat(0x353b3e,.96));
- box(44,.07,.1,mat(0xd7d0ad,.8),0,.04,18.1);box(44,.07,.1,mat(0xd7d0ad,.8),0,.04,14.6);
+ floor(-24,24,15.15,19.5,mat(0x353b3e,.96));
+ box(48,.07,.1,mat(0xd7d0ad,.8),0,.04,19.1);box(48,.07,.1,mat(0xd7d0ad,.8),0,.04,15.6);
  const wire=mat(0x343c41,.5,{metalness:.3});
  for(const x of [-19,19]){
-  cylinder(.11,.14,6.4,mat(0x77776d,.7),x,3.2,16.2);
-  box(1.25,.13,.14,mat(0x77776d,.7),x,5.35,16.2);box(.9,.1,.12,mat(0x77776d,.7),x,4.55,16.2);
-  for(const dx of [-.48,0,.48])cylinder(.035,.035,.52,mat(0x9da5a0,.5),x+dx,5.02,16.2);
+  cylinder(.11,.14,6.4,mat(0x77776d,.7),x,3.2,17.2);
+  box(1.25,.13,.14,mat(0x77776d,.7),x,5.35,17.2);box(.9,.1,.12,mat(0x77776d,.7),x,4.55,17.2);
+  for(const dx of [-.48,0,.48])cylinder(.035,.035,.52,mat(0x9da5a0,.5),x+dx,5.02,17.2);
  }
  const cable=(a,b)=>{const curve=new T.CatmullRomCurve3([new T.Vector3(...a),new T.Vector3((a[0]+b[0])/2,Math.min(a[1],b[1])-.7,(a[2]+b[2])/2),new T.Vector3(...b)]);scene.add(new T.Mesh(new T.TubeGeometry(curve,24,.018,6,false),wire))};
- cable([-19,5.2,16.2],[19,5.2,16.2]);cable([-19,4.55,16.2],[19,4.55,16.2]);
+ cable([-19,5.2,17.2],[19,5.2,17.2]);cable([-19,4.55,17.2],[19,4.55,17.2]);
  // Two koi garden ponds with stone rims and softly rippled water. The basin interior is blocked.
  const waterMat=new T.MeshPhysicalMaterial({color:0x438c91,roughness:.2,metalness:.08,transparent:true,opacity:.88,clearcoat:.85,clearcoatRoughness:.12});
  const makePond=(x,z,w,d)=>{
@@ -172,13 +172,13 @@ export function buildHouse(scene){
   for(const [dx,dz,r] of [[-.62,-.22,.27],[.48,.31,.22],[-.08,.4,.16]]){const lily=add(new T.CircleGeometry(r,20),mat(0x608b52,.9),x+dx,.23,z+dz,{cast:false});lily.rotation.x=-Math.PI/2}
   for(const [dx,dz,c] of [[-.8,-.1,0xc15c47],[.55,-.28,0xe1ad52]]){const koi=sphere(.12,mat(c,.42),x+dx,.28,z+dz);koi.scale.set(1,.45,.6)}
  };
- makePond(7.1,10.5,3.8,2.3);makePond(-8.2,10.4,3.4,2.2);
+ makePond(7.1,12,3.8,2.3);makePond(-8.2,12,3.4,2.2);
  // Study nook detail based on the supplied reference: book wall, curtained shoji and desk setup.
  for(const x of [9.6,10.15])box(.12,1.55,.18,mat(bookColors[x===9.6?2:4],.76),x,1.72,-7.72);
  box(.72,.62,.1,black,6.45,1.26,-7.55);box(.58,.45,.025,mat(0x75a6af,.35,{emissive:0x23464a,emissiveIntensity:.2}),6.45,1.27,-7.48);
  for(const x of [6.15,8.15]){const curtain=box(.4,1.42,.12,sage,x,1.42,-7.72);curtain.rotation.z=x<7?-.08:.08}
  // Full Japanese suburban house silhouette: intersecting red gable roofs and a raised upstairs wing.
- const roof=mat(0x9b3728,.62,{map:canvasTexture(0x9c3829,'tile',4,1),side:T.DoubleSide});
+ const roof=mat(0xc44735,.62,{map:canvasTexture(0xc44836,'tile',4,1),side:T.DoubleSide});
  const fascia=mat(0x6b3027,.62),gable=mat(0xe9dfca,.94,{map:canvasTexture(0xe9dfca,'wall',2,1),side:T.DoubleSide});
  const roofFace=points=>{const geo=new T.BufferGeometry(),verts=points.flat();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();const mesh=new T.Mesh(geo,roof);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh};
  const roofSection=(x1,x2,z1,z2,axis='x',eave=3.02,peak=4.55)=>{
