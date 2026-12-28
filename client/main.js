@@ -34,7 +34,7 @@ function chibi(slot){const g=new T.Group(),mat=c=>new T.MeshStandardMaterial({co
  for(const s of [-1,1]){part(S(.05),0x222222,s*.11,1.08,.29);part(C,0x2b3d66,s*.12,.18,0);part(C,COL[slot],s*.3,.6,0).rotation.z=s*.5}
  scene.add(g);return g}
 const socket=io(import.meta.env.VITE_SERVER_URL||undefined),others=new Map(),me={x:-2,y:0,z:10,r:Math.PI,vy:0},keys={};
-let room=null,myName='',avatar=chibi(0),yaw=0,pitch=.8,paused=false,slot=0,cameraMode='third',localSolo=false,bot=null,soloEnds=0,soloCaught=false;
+let room=null,myName='',avatar=chibi(0),yaw=0,pitch=.35,paused=false,slot=0,cameraMode='third',localSolo=false,bot=null,soloEnds=0,soloCaught=false;
 const characterNames=['Doremon','Nobita','Shizuka','Gian','Suneo'];
 let selected=0;
 let round={phase:'lobby',endsAt:0,players:[]};
@@ -67,7 +67,7 @@ function interactDoor(){let nearest=null,best=2.35;for(const d of doors){const d
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code==='Space'&&me.y===0)me.vy=4;if(e.code==='Escape')paused=!paused;if(e.code==='KeyV')setCamera(cameraMode==='third'?'first':cameraMode==='first'?'overview':'third');if(e.code==='Digit1')setCamera('first');if(e.code==='Digit3')setCamera('third');if(e.code==='Digit4')setCamera('overview');if(e.code==='KeyE'&&room)interactDoor()});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 ren.domElement.onclick=()=>{paused=false;ren.domElement.requestPointerLock()};
-addEventListener('mousemove',e=>{if(!document.pointerLockElement)return;yaw-=e.movementX*.0025;pitch=T.MathUtils.clamp(pitch+e.movementY*.002,.1,1.35)});
+addEventListener('mousemove',e=>{if(!document.pointerLockElement)return;yaw-=e.movementX*.0025;pitch=T.MathUtils.clamp(pitch-e.movementY*.002,-1.5,1.5);if(room&&cameraMode!=='overview')me.r=Math.atan2(-Math.sin(yaw),-Math.cos(yaw))});
 const blocked=(x,z)=>colliders.some(b=>b.max.y>.2&&x>b.min.x-.25&&x<b.max.x+.25&&z>b.min.z-.25&&z<b.max.z+.25)||ponds.some(p=>Math.abs(x-p.x)<p.w/2+.28&&Math.abs(z-p.z)<p.d/2+.28)||doors.some(d=>{const across=d.axis==='z'?Math.abs(z-d.z):Math.abs(x-d.x),normal=d.axis==='z'?Math.abs(x-d.x):Math.abs(z-d.z);return !d.open&&d.progress<.72&&across<.88&&normal<.48});
 const ray=new T.Raycaster(),head=new T.Vector3(),dir=new T.Vector3(),clock=new T.Clock();let sent=0;
 ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
@@ -81,10 +81,10 @@ ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
  avatar.position.set(me.x,me.y,me.z);avatar.rotation.y=me.r;
  if(localSolo&&bot&&!soloCaught&&Date.now()<soloEnds){const vx=me.x-bot.x,vz=me.z-bot.z,len=Math.hypot(vx,vz)||1,step=bot.speed*dt;let bx=vx/len*step,bz=vz/len*step;if(blocked(bot.x+bx,bot.z))bx=0;if(blocked(bot.x,bot.z+bz))bz=0;if(!bx&&!bz){for(const turn of [Math.PI/2,-Math.PI/2,Math.PI]){const ax=(vx*Math.cos(turn)-vz*Math.sin(turn))/len*step,az=(vx*Math.sin(turn)+vz*Math.cos(turn))/len*step;if(!blocked(bot.x+ax,bot.z+az)){bx=ax;bz=az;break}}}bot.x+=bx;bot.z+=bz;bot.r=Math.atan2(bx,bz);bot.g.position.set(bot.x,0,bot.z);bot.g.rotation.y=bot.r;if(Math.hypot(me.x-bot.x,me.z-bot.z)<1.15){soloCaught=true;renderRound();showToast('Bot ne pakad liya! Solo button se phir khelo')}}
  for(const {g,p} of others.values()){g.position.lerp(head.set(p.x,p.y,p.z),.25);g.rotation.y=p.r}
- head.set(me.x,me.y+(cameraMode==='first'?1.58:1.2),me.z);dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
- if(cameraMode==='overview'){cam.position.set(23,26,27);cam.lookAt(0,1.3,0)}
- else if(cameraMode==='first'){cam.position.copy(head);cam.lookAt(head.clone().addScaledVector(dir,-8))}
- else{ray.set(head,dir);ray.far=5.8;const hit=ray.intersectObjects(solids)[0];cam.position.copy(head).addScaledVector(dir,hit?Math.max(.4,hit.distance-.15):5.8);const focus=head.clone().add(new T.Vector3(-Math.sin(yaw)*3,1.8,-Math.cos(yaw)*3));cam.lookAt(focus)}
+ head.set(me.x,me.y+(cameraMode==='first'?1.58:1.2),me.z);
+ if(cameraMode==='overview'){const orbitYaw=yaw+.65,elevation=T.MathUtils.clamp(.45+pitch*.4,.12,1.35),distance=42;cam.position.set(Math.sin(orbitYaw)*distance,1.3+Math.sin(elevation)*distance,Math.cos(orbitYaw)*distance);cam.lookAt(0,1.3,0)}
+ else if(cameraMode==='first'){dir.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));cam.position.copy(head);cam.lookAt(head.clone().addScaledVector(dir,8))}
+ else{dir.set(Math.sin(yaw),0,Math.cos(yaw));ray.set(head,dir);ray.far=5.8;const hit=ray.intersectObjects(solids)[0];const distance=hit?Math.max(.4,hit.distance-.15):5.8;cam.position.copy(head).addScaledVector(dir,distance);cam.position.y=Math.max(.65,head.y+2.2);const focus=head.clone().add(new T.Vector3(-Math.sin(yaw)*3,Math.sin(pitch)*7,-Math.cos(yaw)*3));cam.lookAt(focus)}
  dust.position.y=Math.sin(clock.elapsedTime*.3)*.1;
  if(localSolo){if(Date.now()>=soloEnds&&!soloCaught)renderRound();if((sent+=dt)>.3){sent=0;renderRound()}}else if(room&&(sent+=dt)>.066){sent=0;socket.emit('move',me)}
  comp.render()});
