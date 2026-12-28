@@ -11,7 +11,7 @@ npm install
 npm run server
 ```
 
-In a second terminal run `npm run client` and open `http://localhost:5173`. Controls: click the scene to capture the mouse, WASD or arrow keys to move, mouse to look, `V` to toggle first/third-person view (`1` first person, `3` third person), `E` to slide a nearby door, Shift to sprint, Space to jump, Esc to pause/release the mouse. Select Solo to play against a house-aware bot that moves at normal player speed. Create a room and share its 5-character code with friends on the same server.
+In a second terminal run `npm run client` and open `http://localhost:5173`. Controls: click the scene to capture the mouse, WASD or arrow keys to move, mouse to rotate the view and face (up/down and full horizontal turn), `V` to toggle first/third-person view (`1` first person, `3` third person), `E` to slide a nearby door, Shift to sprint, Space to jump, Esc to pause/release the mouse. Select Solo to play against a house-aware bot that moves at normal player speed. Create a room and share its 5-character code with friends on the same server.
 
 ## Deploy
 
