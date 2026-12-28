@@ -199,9 +199,6 @@ export function buildHouse(scene){
   }
  };
  roofSection(-12,12,-8,8,'x',3.04,4.7);
- roofSection(-7,1,-8,0,'z',3.1,4.85);
- roofSection(2,12,-3,8,'z',3.02,4.42);
- roofSection(-12,-5,-1,8,'z',3.02,4.18);
  // Upstairs room volume with cream siding, dark beams and blue-panel windows.
  box(7.1,1.65,5.5,gable,.1,3.9,-4.2);box(7.3,.12,5.7,trim,.1,3.12,-4.2);
  for(const x of [-3.35,3.55])box(.16,1.75,.16,trim,x,3.95,-4.2);
