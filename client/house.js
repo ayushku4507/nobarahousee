@@ -186,14 +186,14 @@ export function buildHouse(scene){
    const mid=(z1+z2)/2;
    roofFace([[x1,peak,mid],[x2,peak,mid],[x2,eave,z1],[x1,eave,z1]]);
    roofFace([[x1,peak,mid],[x2,peak,mid],[x2,eave,z2],[x1,eave,z2]]);
-   for(const x of [x1,x2]){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([x,eave,z1,x,peak,mid,x,eave,z2],3));g.computeVertexNormals();const m=new T.Mesh(g,gable);scene.add(m)}
+   for(const z of [z1,z2]){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([x1,eave,z,(x1+x2)/2,peak,z,x2,eave,z],3));g.computeVertexNormals();const m=new T.Mesh(g,gable);scene.add(m)}
    box(x2-x1+.14,.13,.16,fascia,(x1+x2)/2,eave,z1);box(x2-x1+.14,.13,.16,fascia,(x1+x2)/2,eave,z2);
    box(x2-x1+.22,.2,.22,roof,(x1+x2)/2,peak,mid);
   }else{
    const mid=(x1+x2)/2;
    roofFace([[mid,peak,z1],[mid,peak,z2],[x1,eave,z2],[x1,eave,z1]]);
    roofFace([[mid,peak,z1],[mid,peak,z2],[x2,eave,z2],[x2,eave,z1]]);
-   for(const z of [z1,z2]){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([x1,eave,z,mid,peak,z,x2,eave,z],3));g.computeVertexNormals();const m=new T.Mesh(g,gable);scene.add(m)}
+   for(const x of [x1,x2]){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([x,eave,z1,x,peak,(z1+z2)/2,x,eave,z2],3));g.computeVertexNormals();const m=new T.Mesh(g,gable);scene.add(m)}
    box(.16,.13,z2-z1+.14,fascia,x1,eave,(z1+z2)/2);box(.16,.13,z2-z1+.14,fascia,x2,eave,(z1+z2)/2);
    box(.22,.2,z2-z1+.22,roof,mid,peak,(z1+z2)/2);
   }
