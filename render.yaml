@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: ghar-chhupan-server
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: CLIENT_ORIGIN
+        sync: false
+
