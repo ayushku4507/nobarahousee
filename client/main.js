@@ -34,7 +34,7 @@ function chibi(slot){const g=new T.Group(),mat=c=>new T.MeshStandardMaterial({co
  for(const s of [-1,1]){part(S(.05),0x222222,s*.11,1.08,.29);part(C,0x2b3d66,s*.12,.18,0);part(C,COL[slot],s*.3,.6,0).rotation.z=s*.5}
  scene.add(g);return g}
 const socket=io(import.meta.env.VITE_SERVER_URL||undefined),others=new Map(),me={x:-2,y:0,z:10,r:Math.PI,vy:0},keys={};
-let room=null,myName='',avatar=chibi(0),yaw=0,pitch=.55,paused=false,slot=0,cameraMode='third',localSolo=false,bot=null,soloEnds=0,soloCaught=false;
+let room=null,myName='',avatar=chibi(0),yaw=0,pitch=.8,paused=false,slot=0,cameraMode='third',localSolo=false,bot=null,soloEnds=0,soloCaught=false;
 const characterNames=['Doremon','Nobita','Shizuka','Gian','Suneo'];
 let selected=0;
 let round={phase:'lobby',endsAt:0,players:[]};
@@ -83,7 +83,7 @@ ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
  for(const {g,p} of others.values()){g.position.lerp(head.set(p.x,p.y,p.z),.25);g.rotation.y=p.r}
  head.set(me.x,me.y+(cameraMode==='first'?1.58:1.2),me.z);dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
  if(cameraMode==='first'){cam.position.copy(head);cam.lookAt(head.clone().addScaledVector(dir,-8))}
- else{ray.set(head,dir);ray.far=4.5;const hit=ray.intersectObjects(solids)[0];cam.position.copy(head).addScaledVector(dir,hit?Math.max(.4,hit.distance-.15):4.5);cam.lookAt(head)}
+ else{ray.set(head,dir);ray.far=5.8;const hit=ray.intersectObjects(solids)[0];cam.position.copy(head).addScaledVector(dir,hit?Math.max(.4,hit.distance-.15):5.8);const focus=head.clone().add(new T.Vector3(-Math.sin(yaw)*3,1.8,-Math.cos(yaw)*3));cam.lookAt(focus)}
  dust.position.y=Math.sin(clock.elapsedTime*.3)*.1;
  if(localSolo){if(Date.now()>=soloEnds&&!soloCaught)renderRound();if((sent+=dt)>.3){sent=0;renderRound()}}else if(room&&(sent+=dt)>.066){sent=0;socket.emit('move',me)}
  comp.render()});
