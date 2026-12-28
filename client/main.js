@@ -1,0 +1,82 @@
+import * as T from 'three';
+import {io} from 'socket.io-client';
+import {Sky} from 'three/addons/objects/Sky.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {buildHouse,colliders,solids} from './house.js';
+const $=id=>document.getElementById(id);
+const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.7;document.body.append(ren.domElement);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,500);
+const sunDir=new T.Vector3(.4,.7,.55).normalize();
+const sky=new Sky();sky.scale.setScalar(400);const u=sky.material.uniforms;u.sunPosition.value.copy(sunDir);u.turbidity.value=3;u.rayleigh.value=1.2;
+const envScene=new T.Scene();envScene.add(sky);scene.environment=new T.PMREMGenerator(ren).fromScene(envScene).texture;scene.environmentIntensity=.5;scene.add(sky);
+const sun=new T.DirectionalLight(0xfff0d8,2.2);sun.position.copy(sunDir).multiplyScalar(30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18});sun.shadow.normalBias=.03;scene.add(sun);
+buildHouse(scene);
+// dust particles
+const pts=new Float32Array(900).map((_,i)=>i%3===1?Math.random()*2.5:(Math.random()-.5)*24);
+const dust=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(pts,3)),new T.PointsMaterial({color:0xfff2c0,size:.025,transparent:true,opacity:.6}));scene.add(dust);
+const comp=new EffectComposer(ren);comp.addPass(new RenderPass(scene,cam));const ao=new GTAOPass(scene,cam,1,1);comp.addPass(ao);
+comp.addPass(new UnrealBloomPass(new T.Vector2(1,1),.25,.4,.95));comp.addPass(new OutputPass());
+comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec3 c=texture2D(tDiffuse,v).rgb;float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,1.18);c*=1.-.35*pow(length(v-.5),2.);gl_FragColor=vec4(c,1.);}'}));
+const resize=()=>{ren.setSize(innerWidth,innerHeight);comp.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',resize);resize();
+// original chibi characters
+const COL=[0xe8553d,0x35a86b,0xf0a81c,0x8d5bd1,0xe0559a];
+function chibi(slot){const g=new T.Group(),mat=c=>new T.MeshStandardMaterial({color:c,roughness:.6});
+ const part=(geo,c,x,y,z)=>{const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+ const S=r=>new T.SphereGeometry(r,24,18),C=new T.CapsuleGeometry(.09,.18,4,10);
+ part(new T.CapsuleGeometry(.22,.2,6,16),COL[slot],0,.55,0);part(S(.32),0xffd3b0,0,1.08,0);
+ part(new T.SphereGeometry(.34,24,12,0,Math.PI*2,0,1.2),0x3a2418,0,1.12,-.03);part(new T.ConeGeometry(.09,.22,10),COL[slot],0,1.52,0);
+ for(const s of [-1,1]){part(S(.05),0x222222,s*.11,1.08,.29);part(C,0x2b3d66,s*.12,.18,0);part(C,COL[slot],s*.3,.6,0).rotation.z=s*.5}
+ scene.add(g);return g}
+const socket=io(import.meta.env.VITE_SERVER_URL||undefined),others=new Map(),me={x:-2,y:0,z:10,r:Math.PI,vy:0},keys={};
+let room=null,myName='',avatar=chibi(0),yaw=0,pitch=.55,paused=false,slot=0;
+const characterNames=['Doremon','Nobita','Shizuka','Gian','Suneo'];
+let selected=0;
+let round={phase:'lobby',endsAt:0,players:[]};
+const cards=[...document.querySelectorAll('.character')];
+let occupiedSlots=new Set();
+function refreshCards(){cards.forEach((c,i)=>{c.classList.toggle('selected',i===selected);c.classList.toggle('taken',occupiedSlots.has(i));c.disabled=occupiedSlots.has(i);c.setAttribute('aria-pressed',String(i===selected));});$('picked').textContent=characterNames[selected]+(occupiedSlots.has(selected)?' · occupied':' chuna');}
+cards.forEach((c,i)=>c.onclick=()=>{if(c.classList.contains('taken'))return;selected=i;refreshCards()});
+const done=res=>{if(!res.ok){$('msg').textContent=res.error;room=null;$('menu').hidden=false;if(res.taken)occupiedSlots=new Set(res.taken);refreshCards();return}room=res.code;$('menu').hidden=true;$('hud').hidden=$('room').hidden=false;$('playhint').hidden=false;$('room').textContent='ROOM · '+room};
+$('create').onclick=()=>{myName=$('name').value||'Player';socket.emit('create',myName,selected,done)};
+$('join').onclick=()=>{myName=$('name').value||'Player';socket.emit('join',$('code').value,myName,selected,done)};
+socket.on('connect',()=>{if(room)socket.emit('join',room,myName,selected,done)});
+socket.on('connect_error',()=>$('msg').textContent='Server se connect nahi ho pa raha');
+socket.on('disconnect',()=>$('room').textContent='Reconnecting…');
+socket.on('players',list=>{occupiedSlots=new Set(list.filter(p=>p.id!==socket.id).map(p=>p.slot));refreshCards();const ids=new Set(list.map(p=>p.id));
+ for(const [id,o] of others)if(!ids.has(id)){scene.remove(o.g);others.delete(id)}
+ for(const p of list){if(p.id===socket.id){if(p.slot!==slot){scene.remove(avatar);avatar=chibi(slot=p.slot)}Object.assign(me,{x:p.x,z:p.z})}
+  else if(!others.has(p.id)){const g=chibi(p.slot);g.position.set(p.x,p.y,p.z);others.set(p.id,{g,p})}}
+ $('hud').replaceChildren(...['Players '+list.length+'/5',...list.map(p=>'● '+p.name+' · '+characterNames[p.slot]+(p.id===socket.id?' (aap)':''))].map(t=>Object.assign(document.createElement('div'),{textContent:t})));renderRound() });
+socket.on('moved',p=>{const o=others.get(p.id);if(o)o.p=p});
+socket.on('round',r=>{round=r;renderRound()});
+socket.on('caught',e=>{const p=round.players.find(p=>p.id===e.id);if(p)p.caught=true;renderRound();showToast(e.id===socket.id?'Pakde gaye! Agli round tak dekho.':'Ek hider pakda gaya!')});
+function renderRound(){if(!$('hud')||$('hud').hidden)return;const meState=round.players.find(p=>p.id===socket.id);let label='Aur players ka intezaar…';if(round.phase==='playing'){const left=Math.max(0,Math.ceil((round.endsAt-Date.now())/1000));label=(meState?.role==='seeker'?'SEEKER · Sabko pakdo':'HIDER · Chhupte raho')+' · '+left+'s';if(meState?.caught)label='PAKDE GAYE · '+left+'s'}else if(round.phase==='hiders-win')label='HIDERS JEETE · Phir se room banao';else if(round.phase==='seeker-wins')label='SEEKER JEETA · Phir se room banao';let line=$('roundLine');if(!line){line=document.createElement('div');line.id='roundLine';line.style.cssText='font-weight:900;color:#edc474;margin-bottom:6px';$('hud').prepend(line)}line.textContent=label}
+function showToast(text){const t=$('toast');t.textContent=text;t.hidden=false;clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.hidden=true,2500)}
+setInterval(()=>{if(round.phase==='playing')renderRound()},1000);
+$('room').onclick=async()=>{if(!room)return;try{await navigator.clipboard.writeText(room);showToast('Room code copy ho gaya: '+room)}catch{showToast('Room code: '+room)}};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code==='Space'&&me.y===0)me.vy=4;if(e.code==='Escape')paused=!paused});
+addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+ren.domElement.onclick=()=>{paused=false;ren.domElement.requestPointerLock()};
+addEventListener('mousemove',e=>{if(!document.pointerLockElement)return;yaw-=e.movementX*.0025;pitch=T.MathUtils.clamp(pitch+e.movementY*.002,.1,1.35)});
+const blocked=(x,z)=>colliders.some(b=>b.max.y>.2&&x>b.min.x-.25&&x<b.max.x+.25&&z>b.min.z-.25&&z<b.max.z+.25);
+const ray=new T.Raycaster(),head=new T.Vector3(),dir=new T.Vector3(),clock=new T.Clock();let sent=0;
+ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
+ let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+ if(room&&!paused&&(f||s)){const l=Math.hypot(f,s),sp=(keys.ShiftLeft?5:3)*dt/l;
+  const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;
+  if(!blocked(me.x+dx,me.z))me.x+=dx;if(!blocked(me.x,me.z+dz))me.z+=dz;me.r=Math.atan2(dx,dz)}
+ me.vy-=12*dt;me.y=Math.max(0,me.y+me.vy*dt);if(!me.y)me.vy=0;
+ avatar.position.set(me.x,me.y,me.z);avatar.rotation.y=me.r;
+ for(const {g,p} of others.values()){g.position.lerp(head.set(p.x,p.y,p.z),.25);g.rotation.y=p.r}
+ head.set(me.x,me.y+1.2,me.z);dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+ ray.set(head,dir);ray.far=4.5;const hit=ray.intersectObjects(solids)[0];cam.position.copy(head).addScaledVector(dir,hit?Math.max(.4,hit.distance-.15):4.5);cam.lookAt(head);
+ dust.position.y=Math.sin(clock.elapsedTime*.3)*.1;
+ if(room&&(sent+=dt)>.066){sent=0;socket.emit('move',me)}
+ comp.render()});
+
