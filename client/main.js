@@ -61,10 +61,10 @@ function renderRound(){if(!$('hud')||$('hud').hidden)return;const meState=round.
 function showToast(text){const t=$('toast');t.textContent=text;t.hidden=false;clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.hidden=true,2500)}
 setInterval(()=>{if(round.phase==='playing')renderRound()},1000);
 $('room').onclick=async()=>{if(!room)return;try{await navigator.clipboard.writeText(room);showToast('Room code copy ho gaya: '+room)}catch{showToast('Room code: '+room)}};
-function updateCameraLabel(){$('viewmode').textContent=cameraMode==='first'?'FIRST PERSON · 1':'THIRD PERSON · 3'}
-function setCamera(mode){cameraMode=mode;avatar.visible=mode==='third';updateCameraLabel();showToast(mode==='first'?'First-person view · 1':'Third-person view · 3')}
+function updateCameraLabel(){$('viewmode').textContent=cameraMode==='first'?'FIRST PERSON · 1':cameraMode==='overview'?'HOUSE OVERVIEW · 4':'THIRD PERSON · 3'}
+function setCamera(mode){cameraMode=mode;avatar.visible=mode==='third';if(bot)bot.g.visible=mode!=='overview';updateCameraLabel();showToast(mode==='first'?'First-person view · 1':mode==='overview'?'House overview · 4':'Third-person view · 3')}
 function interactDoor(){let nearest=null,best=2.35;for(const d of doors){const distance=Math.hypot(me.x-d.x,me.z-d.z);if(distance<best){best=distance;nearest=d}}if(!nearest){showToast('Door ke paas jao, phir E dabao');return}nearest.open=!nearest.open;showToast(nearest.name+' door '+(nearest.open?'khul gaya':'band ho gaya'))}
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code==='Space'&&me.y===0)me.vy=4;if(e.code==='Escape')paused=!paused;if(e.code==='KeyV')setCamera(cameraMode==='first'?'third':'first');if(e.code==='Digit1')setCamera('first');if(e.code==='Digit3')setCamera('third');if(e.code==='KeyE'&&room)interactDoor()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code==='Space'&&me.y===0)me.vy=4;if(e.code==='Escape')paused=!paused;if(e.code==='KeyV')setCamera(cameraMode==='third'?'first':cameraMode==='first'?'overview':'third');if(e.code==='Digit1')setCamera('first');if(e.code==='Digit3')setCamera('third');if(e.code==='Digit4')setCamera('overview');if(e.code==='KeyE'&&room)interactDoor()});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 ren.domElement.onclick=()=>{paused=false;ren.domElement.requestPointerLock()};
 addEventListener('mousemove',e=>{if(!document.pointerLockElement)return;yaw-=e.movementX*.0025;pitch=T.MathUtils.clamp(pitch+e.movementY*.002,.1,1.35)});
@@ -82,7 +82,8 @@ ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);
  if(localSolo&&bot&&!soloCaught&&Date.now()<soloEnds){const vx=me.x-bot.x,vz=me.z-bot.z,len=Math.hypot(vx,vz)||1,step=bot.speed*dt;let bx=vx/len*step,bz=vz/len*step;if(blocked(bot.x+bx,bot.z))bx=0;if(blocked(bot.x,bot.z+bz))bz=0;if(!bx&&!bz){for(const turn of [Math.PI/2,-Math.PI/2,Math.PI]){const ax=(vx*Math.cos(turn)-vz*Math.sin(turn))/len*step,az=(vx*Math.sin(turn)+vz*Math.cos(turn))/len*step;if(!blocked(bot.x+ax,bot.z+az)){bx=ax;bz=az;break}}}bot.x+=bx;bot.z+=bz;bot.r=Math.atan2(bx,bz);bot.g.position.set(bot.x,0,bot.z);bot.g.rotation.y=bot.r;if(Math.hypot(me.x-bot.x,me.z-bot.z)<1.15){soloCaught=true;renderRound();showToast('Bot ne pakad liya! Solo button se phir khelo')}}
  for(const {g,p} of others.values()){g.position.lerp(head.set(p.x,p.y,p.z),.25);g.rotation.y=p.r}
  head.set(me.x,me.y+(cameraMode==='first'?1.58:1.2),me.z);dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
- if(cameraMode==='first'){cam.position.copy(head);cam.lookAt(head.clone().addScaledVector(dir,-8))}
+ if(cameraMode==='overview'){cam.position.set(23,26,27);cam.lookAt(0,1.3,0)}
+ else if(cameraMode==='first'){cam.position.copy(head);cam.lookAt(head.clone().addScaledVector(dir,-8))}
  else{ray.set(head,dir);ray.far=5.8;const hit=ray.intersectObjects(solids)[0];cam.position.copy(head).addScaledVector(dir,hit?Math.max(.4,hit.distance-.15):5.8);const focus=head.clone().add(new T.Vector3(-Math.sin(yaw)*3,1.8,-Math.cos(yaw)*3));cam.lookAt(focus)}
  dust.position.y=Math.sin(clock.elapsedTime*.3)*.1;
  if(localSolo){if(Date.now()>=soloEnds&&!soloCaught)renderRound();if((sent+=dt)>.3){sent=0;renderRound()}}else if(room&&(sent+=dt)>.066){sent=0;socket.emit('move',me)}
