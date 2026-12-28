@@ -142,6 +142,8 @@ export function buildHouse(scene){
  for(let i=0;i<6;i++){const s=box(.85,.055,.62,mat(0x999b91,.96),-2, .02,9.2+i*.76);s.rotation.y=(i%2?-.08:.08)}
  const tree=(x,z)=>{cylinder(.13,.19,1.5,darkWood,x,.75,z);for(const [dx,dy,dz,r] of [[0,1.85,0,.68],[.42,1.6,.15,.54],[-.42,1.55,-.12,.55],[0,2.25,.2,.5]])sphere(r,sage,x+dx,dy,z+dz)};
  tree(-10.5,-11);tree(6,-12);tree(-9,10.5);tree(8,10);
+ const shrub=(x,z,s=1)=>{for(const [dx,dz,r] of [[0,0,.62],[-.42,.05,.45],[.39,-.08,.48],[.04,.34,.4]]){const b=sphere(r*s,sage,x+dx*s,.42*s,z+dz*s);b.scale.y=.78}};
+ shrub(-11.6,2.9,.9);shrub(11.5,3,.92);shrub(-10.7,-10.8,.8);shrub(10.6,-10.6,.85);
  // Continuous, tall concrete boundary with an iron gate. Every segment is a collider.
  const boundary=mat(0xaaa99f,.92,{map:canvasTexture(0xb4b3aa,'wall',2,1)});
  box(28,2.5,.2,boundary,0,1.25,-14,{solid:true});
@@ -150,6 +152,17 @@ export function buildHouse(scene){
  box(5,.16,.18,darkWood,0,1.05,13.94,{solid:true});
  for(const x of [-2.4,-1.2,0,1.2,2.4])box(.09,2.1,.1,trim,x,1.15,13.94,{solid:true});
  box(5.1,.12,.14,trim,0,2.2,13.94,{solid:true});
+ // Narrow neighborhood road and utility poles outside the yard.
+ floor(-22,22,14.15,18.5,mat(0x353b3e,.96));
+ box(44,.07,.1,mat(0xd7d0ad,.8),0,.04,18.1);box(44,.07,.1,mat(0xd7d0ad,.8),0,.04,14.6);
+ const wire=mat(0x343c41,.5,{metalness:.3});
+ for(const x of [-19,19]){
+  cylinder(.11,.14,6.4,mat(0x77776d,.7),x,3.2,16.2);
+  box(1.25,.13,.14,mat(0x77776d,.7),x,5.35,16.2);box(.9,.1,.12,mat(0x77776d,.7),x,4.55,16.2);
+  for(const dx of [-.48,0,.48])cylinder(.035,.035,.52,mat(0x9da5a0,.5),x+dx,5.02,16.2);
+ }
+ const cable=(a,b)=>{const curve=new T.CatmullRomCurve3([new T.Vector3(...a),new T.Vector3((a[0]+b[0])/2,Math.min(a[1],b[1])-.7,(a[2]+b[2])/2),new T.Vector3(...b)]);scene.add(new T.Mesh(new T.TubeGeometry(curve,24,.018,6,false),wire))};
+ cable([-19,5.2,16.2],[19,5.2,16.2]);cable([-19,4.55,16.2],[19,4.55,16.2]);
  // Two koi garden ponds with stone rims and softly rippled water. The basin interior is blocked.
  const waterMat=new T.MeshPhysicalMaterial({color:0x438c91,roughness:.2,metalness:.08,transparent:true,opacity:.88,clearcoat:.85,clearcoatRoughness:.12});
  const makePond=(x,z,w,d)=>{
@@ -164,7 +177,43 @@ export function buildHouse(scene){
  for(const x of [9.6,10.15])box(.12,1.55,.18,mat(bookColors[x===9.6?2:4],.76),x,1.72,-7.72);
  box(.72,.62,.1,black,6.45,1.26,-7.55);box(.58,.45,.025,mat(0x75a6af,.35,{emissive:0x23464a,emissiveIntensity:.2}),6.45,1.27,-7.48);
  for(const x of [6.15,8.15]){const curtain=box(.4,1.42,.12,sage,x,1.42,-7.72);curtain.rotation.z=x<7?-.08:.08}
- const roof=mat(0x9b3728,.62,{map:canvasTexture(0x9c3829,'tile',4,1)});box(4.2,.18,2.0,roof,-2,2.62,8.8);for(const x of [-3.95,-.05])box(.11,2.62,.11,trim,x,1.31,8.65);
+ // Full Japanese suburban house silhouette: intersecting red gable roofs and a raised upstairs wing.
+ const roof=mat(0x9b3728,.62,{map:canvasTexture(0x9c3829,'tile',4,1),side:T.DoubleSide});
+ const fascia=mat(0x6b3027,.62),gable=mat(0xe9dfca,.94,{map:canvasTexture(0xe9dfca,'wall',2,1),side:T.DoubleSide});
+ const roofFace=points=>{const geo=new T.BufferGeometry(),verts=points.flat();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();const mesh=new T.Mesh(geo,roof);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh};
+ const roofSection=(x1,x2,z1,z2,axis='x',eave=3.02,peak=4.55)=>{
+  if(axis==='x'){
+   const mid=(z1+z2)/2;
+   roofFace([[x1,peak,mid],[x2,peak,mid],[x2,eave,z1],[x1,eave,z1]]);
+   roofFace([[x1,peak,mid],[x2,peak,mid],[x2,eave,z2],[x1,eave,z2]]);
+   for(const x of [x1,x2]){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([x,eave,z1,x,peak,mid,x,eave,z2],3));g.computeVertexNormals();const m=new T.Mesh(g,gable);scene.add(m)}
+   box(x2-x1+.14,.13,.16,fascia,(x1+x2)/2,eave,z1);box(x2-x1+.14,.13,.16,fascia,(x1+x2)/2,eave,z2);
+   box(x2-x1+.22,.2,.22,roof,(x1+x2)/2,peak,mid);
+  }else{
+   const mid=(x1+x2)/2;
+   roofFace([[mid,peak,z1],[mid,peak,z2],[x1,eave,z2],[x1,eave,z1]]);
+   roofFace([[mid,peak,z1],[mid,peak,z2],[x2,eave,z2],[x2,eave,z1]]);
+   for(const z of [z1,z2]){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([x1,eave,z,mid,peak,z,x2,eave,z],3));g.computeVertexNormals();const m=new T.Mesh(g,gable);scene.add(m)}
+   box(.16,.13,z2-z1+.14,fascia,x1,eave,(z1+z2)/2);box(.16,.13,z2-z1+.14,fascia,x2,eave,(z1+z2)/2);
+   box(.22,.2,z2-z1+.22,roof,mid,peak,(z1+z2)/2);
+  }
+ };
+ roofSection(-12,12,-8,8,'x',3.04,4.7);
+ roofSection(-7,1,-8,0,'z',3.1,4.85);
+ roofSection(2,12,-3,8,'z',3.02,4.42);
+ roofSection(-12,-5,-1,8,'z',3.02,4.18);
+ // Upstairs room volume with cream siding, dark beams and blue-panel windows.
+ box(7.1,1.65,5.5,gable,.1,3.9,-4.2);box(7.3,.12,5.7,trim,.1,3.12,-4.2);
+ for(const x of [-3.35,3.55])box(.16,1.75,.16,trim,x,3.95,-4.2);
+ for(const [x,z] of [[-1.9,-6.99],[1.8,-6.99]]){
+  box(1.25,1.02,.09,trim,x,4.05,z);box(1.02,.78,.035,mat(0x9fc8d5,.28,{metalness:.08}),x,4.05,z+.055);
+  box(.07,1.02,.12,trim,x,4.05,z);box(1.25,.075,.12,trim,x,4.05,z);
+ }
+ roofSection(-3.7,3.8,-7.1,-1.3,'x',4.78,6.15);
+ // A small upstairs gable vent and porch awning details echo the reference silhouette.
+ box(.62,.46,.09,darkWood,.1,4.33,-7.02);box(.43,.28,.035,mat(0xa4d0dc,.3),.1,4.33,-6.96);
+ for(const x of [-3.85,3.95])box(.12,1.75,.12,trim,x,3.95,1.05);
+ roofSection(-4,4,.0,2.2,'x',3.05,4.0);
  // Warm ceiling lanterns and small bounce lights for softer, readable indoor shadows.
  const glow=mat(0xffedcb,.3,{emissive:0xffd995,emissiveIntensity:1.1});
  for(const [x,z] of [[-8,-4.4],[0,-4.4],[8,-4.4],[-8,4],[0,4],[8,4]]){box(.54,.1,.54,glow,x,2.72,z,{cast:false});const l=new T.PointLight(0xffd6a0,13,8,1.7);l.position.set(x,2.48,z);scene.add(l)}
