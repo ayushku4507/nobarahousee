@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-export const colliders=[],solids=[],doors=[];
+export const colliders=[],solids=[],doors=[],ponds=[];
 
 const hash=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
 function canvasTexture(base,kind,repeatX=1,repeatY=1){
@@ -138,11 +138,32 @@ export function buildHouse(scene){
  box(2.5,.25,1.6,tile,-2,.08,7.1);box(2.5,.18,1.55,wood,-2,.28,6.2);
  box(.16,1.5,1.7,trim,-10.9,.75,6.15,{solid:true});for(let i=0;i<4;i++)box(.2,.06,1.74,darkWood,-10.9,.28+i*.38,6.15);
  for(let i=0;i<3;i++){box(.24,.1,.34,mat(0x443d38,.9),-10.65,.17,5.62+i*.44);box(.16,.08,.3,mat(0x857d6d,.9),-10.4,.17,5.62+i*.44)}
- // Garden path, stepping stones, low fence, gate, trees and porch roof.
+ // Garden path and stepping stones.
  for(let i=0;i<6;i++){const s=box(.85,.055,.62,mat(0x999b91,.96),-2, .02,9.2+i*.76);s.rotation.y=(i%2?-.08:.08)}
  const tree=(x,z)=>{cylinder(.13,.19,1.5,darkWood,x,.75,z);for(const [dx,dy,dz,r] of [[0,1.85,0,.68],[.42,1.6,.15,.54],[-.42,1.55,-.12,.55],[0,2.25,.2,.5]])sphere(r,sage,x+dx,dy,z+dz)};
  tree(-10.5,-11);tree(6,-12);tree(-9,10.5);tree(8,10);
- for(const [w,d,x,z] of [[28,.2,0,-14],[.2,25,-14,-1.5],[.2,25,14,-1.5],[11,.2,-8.5,11],[14.5,.2,6.7,11]])box(w,1.1,d,mat(0x9f9b8d,.95),x,.55,z);
+ // Continuous, tall concrete boundary with an iron gate. Every segment is a collider.
+ const boundary=mat(0xaaa99f,.92,{map:canvasTexture(0xb4b3aa,'wall',2,1)});
+ box(28,.2,2.5,boundary,0,1.25,-14,{solid:true});
+ box(.2,2.5,28,boundary,-14,1.25,0,{solid:true});box(.2,2.5,28,boundary,14,1.25,0,{solid:true});
+ box(11.5,.2,2.5,boundary,-8.25,1.25,14,{solid:true});box(11.5,.2,2.5,boundary,8.25,1.25,14,{solid:true});
+ box(5,.16,.18,darkWood,0,1.05,13.94,{solid:true});
+ for(const x of [-2.4,-1.2,0,1.2,2.4])box(.09,2.1,.1,trim,x,1.15,13.94,{solid:true});
+ box(5.1,.12,.14,trim,0,2.2,13.94,{solid:true});
+ // Two koi garden ponds with stone rims and softly rippled water. The basin interior is blocked.
+ const waterMat=new T.MeshPhysicalMaterial({color:0x438c91,roughness:.2,metalness:.08,transparent:true,opacity:.88,clearcoat:.85,clearcoatRoughness:.12});
+ const makePond=(x,z,w,d)=>{
+  box(w,.16,d,mat(0x666c64,.95),x,.1,z,{solid:true});
+  for(const [xx,zz,ww,dd] of [[x,z-d/2,w,.24],[x,z+d/2,w,.24],[x-w/2,z,.24,d],[x+w/2,z,.24,d]])box(ww,.28,dd,mat(0x9b9a8a,.88),xx,.2,zz,{solid:true});
+  const water=add(new T.PlaneGeometry(w-.4,d-.4),waterMat,x,.2,z,{cast:false});water.rotation.x=-Math.PI/2;ponds.push({mesh:water,x,z,w:w-.4,d:d-.4,phase:Math.random()*6});
+  for(const [dx,dz,r] of [[-.62,-.22,.27],[.48,.31,.22],[-.08,.4,.16]]){const lily=add(new T.CircleGeometry(r,20),mat(0x608b52,.9),x+dx,.23,z+dz,{cast:false});lily.rotation.x=-Math.PI/2}
+  for(const [dx,dz,c] of [[-.8,-.1,0xc15c47],[.55,-.28,0xe1ad52]]){const koi=sphere(.12,mat(c,.42),x+dx,.28,z+dz);koi.scale.set(1,.45,.6)}
+ };
+ makePond(7.1,10.5,3.8,2.3);makePond(-8.2,10.4,3.4,2.2);
+ // Study nook detail based on the supplied reference: book wall, curtained shoji and desk setup.
+ for(const x of [9.6,10.15])box(.12,1.55,.18,mat(bookColors[x===9.6?2:4],.76),x,1.72,-7.72);
+ box(.72,.62,.1,black,6.45,1.26,-7.55);box(.58,.45,.025,mat(0x75a6af,.35,{emissive:0x23464a,emissiveIntensity:.2}),6.45,1.27,-7.48);
+ for(const x of [6.15,8.15]){const curtain=box(.4,1.42,.12,sage,x,1.42,-7.72);curtain.rotation.z=x<7?-.08:.08}
  const roof=mat(0x9b3728,.62,{map:canvasTexture(0x9c3829,'tile',4,1)});box(4.2,.18,2.0,roof,-2,2.62,8.8);for(const x of [-3.95,-.05])box(.11,2.62,.11,trim,x,1.31,8.65);
  // Warm ceiling lanterns and small bounce lights for softer, readable indoor shadows.
  const glow=mat(0xffedcb,.3,{emissive:0xffd995,emissiveIntensity:1.1});
