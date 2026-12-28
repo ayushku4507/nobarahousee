@@ -1,0 +1,4 @@
+{"name":"ghar-chhupan","type":"module","private":true,
+"scripts":{"dev":"node server/index.js & vite client","build":"vite build client --outDir ../dist --emptyOutDir","start":"node server/index.js","server":"node server/index.js","client":"vite client","test":"node test/rooms.test.mjs"},
+"dependencies":{"express":"^4.21.0","socket.io":"^4.8.0","socket.io-client":"^4.8.0","three":"0.170.0"},"devDependencies":{"vite":"^6.0.0"}}
+
