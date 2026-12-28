@@ -212,8 +212,13 @@ export function buildHouse(scene){
  roofSection(-3.7,3.8,-7.1,-1.3,'x',4.78,6.15);
  // A small upstairs gable vent and porch awning details echo the reference silhouette.
  box(.62,.46,.09,darkWood,.1,4.33,-7.02);box(.43,.28,.035,mat(0xa4d0dc,.3),.1,4.33,-6.96);
- for(const x of [-3.85,3.95])box(.12,1.75,.12,trim,x,3.95,1.05);
- roofSection(-4,4,.0,2.2,'x',3.05,4.0);
+ for(const x of [-3.85,-.15])box(.12,2.55,.12,trim,x,1.28,9.35);
+ roofSection(-4,0,6.7,9.55,'x',3.04,4.18);
+ // Front windows, corner posts and a small gable vent give the street-facing elevation depth.
+ windowWall(-8,7.88);windowWall(7.4,7.88);
+ for(const x of [-11.8,-5.2,1,11.8])box(.15,2.62,.18,trim,x,1.31,7.84);
+ box(23.8,.13,.2,trim,0,2.68,7.83);
+ box(.68,.54,.08,darkWood,5.4,3.58,7.91);box(.46,.32,.035,mat(0xa7d1dc,.3),5.4,3.58,7.96);
  // Warm ceiling lanterns and small bounce lights for softer, readable indoor shadows.
  const glow=mat(0xffedcb,.3,{emissive:0xffd995,emissiveIntensity:1.1});
  for(const [x,z] of [[-8,-4.4],[0,-4.4],[8,-4.4],[-8,4],[0,4],[8,4]]){box(.54,.1,.54,glow,x,2.72,z,{cast:false});const l=new T.PointLight(0xffd6a0,13,8,1.7);l.position.set(x,2.48,z);scene.add(l)}
