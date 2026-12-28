@@ -144,9 +144,9 @@ export function buildHouse(scene){
  tree(-10.5,-11);tree(6,-12);tree(-9,10.5);tree(8,10);
  // Continuous, tall concrete boundary with an iron gate. Every segment is a collider.
  const boundary=mat(0xaaa99f,.92,{map:canvasTexture(0xb4b3aa,'wall',2,1)});
- box(28,.2,2.5,boundary,0,1.25,-14,{solid:true});
+ box(28,2.5,.2,boundary,0,1.25,-14,{solid:true});
  box(.2,2.5,28,boundary,-14,1.25,0,{solid:true});box(.2,2.5,28,boundary,14,1.25,0,{solid:true});
- box(11.5,.2,2.5,boundary,-8.25,1.25,14,{solid:true});box(11.5,.2,2.5,boundary,8.25,1.25,14,{solid:true});
+ box(11.5,2.5,.2,boundary,-8.25,1.25,14,{solid:true});box(11.5,2.5,.2,boundary,8.25,1.25,14,{solid:true});
  box(5,.16,.18,darkWood,0,1.05,13.94,{solid:true});
  for(const x of [-2.4,-1.2,0,1.2,2.4])box(.09,2.1,.1,trim,x,1.15,13.94,{solid:true});
  box(5.1,.12,.14,trim,0,2.2,13.94,{solid:true});
