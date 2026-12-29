@@ -1,6 +1,6 @@
 # Ghar Chhupan
 
-Friends ke saath ek original 3D Japanese home mein ghoomo. Room code share karke 1–5 players tak khel sakte hain. Har room mein Doremon, Nobita, Shizuka, Gian aur Suneo character slots unique hote hain; server duplicate selection reject karta hai. 3D character designs is project ke original chibi placeholders hain.
+Friends ke saath ek original 3D Japanese home mein ghoomo. Room code share karke 1–5 players tak khel sakte hain. Har room mein five original character slots unique hote hain; server duplicate selection reject karta hai. Characters are procedurally modelled original anime chibis, including a friendly blue helper robot. They are not official Doraemon franchise models.
 
 ## Local play
 
@@ -29,3 +29,8 @@ The ZIP supplied a multiplayer movement prototype with a simple Japanese house. 
 
 Run the existing room tests with `npm test`.
 
+
+
+## Original 3D character cast
+
+Five custom procedural chibi avatars are built from Three.js geometry: Blue Helper Bot, Bookish Kid, Gentle Friend, Strong Pal, and Clever Pal. These are original designs rather than official franchise character replicas.
