@@ -24,18 +24,44 @@ comp.addPass(new UnrealBloomPass(new T.Vector2(1,1),.25,.4,.95));comp.addPass(ne
 comp.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform sampler2D tDiffuse;varying vec2 v;void main(){vec3 c=texture2D(tDiffuse,v).rgb;float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,1.18);c*=1.-.35*pow(length(v-.5),2.);gl_FragColor=vec4(c,1.);}'}));
 const resize=()=>{ren.setSize(innerWidth,innerHeight);comp.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',resize);resize();
-// original chibi characters
-const COL=[0xe8553d,0x35a86b,0xf0a81c,0x8d5bd1,0xe0559a];
-function chibi(slot){const g=new T.Group(),mat=c=>new T.MeshStandardMaterial({color:c,roughness:.6});
- const part=(geo,c,x,y,z)=>{const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
- const S=r=>new T.SphereGeometry(r,24,18),C=new T.CapsuleGeometry(.09,.18,4,10);
- part(new T.CapsuleGeometry(.22,.2,6,16),COL[slot],0,.55,0);part(S(.32),0xffd3b0,0,1.08,0);
- part(new T.SphereGeometry(.34,24,12,0,Math.PI*2,0,1.2),0x3a2418,0,1.12,-.03);part(new T.ConeGeometry(.09,.22,10),COL[slot],0,1.52,0);
- for(const s of [-1,1]){part(S(.05),0x222222,s*.11,1.08,.29);part(C,0x2b3d66,s*.12,.18,0);part(C,COL[slot],s*.3,.6,0).rotation.z=s*.5}
- scene.add(g);return g}
+// Original procedural 3D anime chibi cast (not franchise character replicas).
+const AVATAR_COLORS=[0x39a9d2,0xe6b34e,0xe98e9c,0x55a879,0x9875bd];
+function chibi(slot){
+ const g=new T.Group(),shirt=AVATAR_COLORS[slot],skin=0xffd7bd;
+ const part=(geo,color,x,y,z,roughness=.62,metalness=0)=>{const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness,metalness}));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return mesh};
+ const sphere=r=>new T.SphereGeometry(r,24,18),capsule=(r,l)=>new T.CapsuleGeometry(r,l,5,12);
+ if(slot===0){
+  // Blue Helper Bot: round original robot mascot, antenna and glowing chest display.
+  part(sphere(.38),0x37a9d2,0,1.08,0,.38,.18);
+  part(new T.CylinderGeometry(.23,.28,.43,24),0x2387b6,0,.58,0,.42,.22);
+  part(sphere(.255),0xf4f5ee,0,1.02,.255,.28);
+  for(const x of [-.105,.105]){part(sphere(.065),0x172b40,x,1.09,.47,.22);part(sphere(.026),0xffffff,x-.015,1.115,.525,.18)}
+  part(new T.BoxGeometry(.2,.12,.035),0x123b56,0,.59,.27,.3);
+  part(new T.BoxGeometry(.11,.045,.025),0x8de5e9,0,.6,.293,.25);
+  part(capsule(.055,.19),0x2387b6,0,1.53,0,.4,.3);part(sphere(.075),0xf2c65e,0,1.66,0,.3,.25);
+ }else{
+  part(capsule(slot===3?.25:.205,.22),shirt,0,.58,0);
+  part(sphere(.31),skin,0,1.08,0,.72);
+  if(slot===1){part(sphere(.32),0x252329,0,1.25,-.025);part(new T.SphereGeometry(.28,20,12,0,Math.PI*2,0,Math.PI/2),0x252329,0,1.2,.02)}
+  if(slot===2){part(sphere(.34),0x3a2528,0,1.25,-.045);part(capsule(.075,.35),0x3a2528,-.29,.94,0);part(capsule(.075,.35),0x3a2528,.29,.94,0)}
+  if(slot===3){part(sphere(.34),0x24252a,0,1.27,-.035);part(new T.BoxGeometry(.46,.12,.18),0x24252a,0,1.32,.13)}
+  if(slot===4){part(sphere(.32),0x443044,0,1.25,-.04);part(new T.ConeGeometry(.15,.28,8),0x443044,.2,1.37,.02)}
+  for(const side of [-1,1]){
+   part(sphere(.043),0x25252b,side*.105,1.08,.285,.22);part(sphere(.014),0xffffff,side*.09,1.095,.32,.18);
+   part(capsule(.075,.18),0x33445a,side*.12,.18,0);part(capsule(.085,.2),shirt,side*.285,.62,0).rotation.z=side*.48;
+  }
+  part(new T.BoxGeometry(.12,.025,.02),0x9a514d,0,.94,.294);
+  if(slot===1)part(new T.BoxGeometry(.12,.035,.035),0xf4d27c,0,.73,.22);
+  if(slot===2)part(sphere(.075),0xf6d5df,0,1.49,0);
+  if(slot===3)part(new T.BoxGeometry(.18,.12,.06),0x314a3c,0,.59,.2);
+  if(slot===4)part(new T.BoxGeometry(.22,.07,.08),0xeee1c8,0,1.43,.03);
+ }
+ for(const side of [-1,1]){part(capsule(.075,.2),slot===0?0x176b91:0x34445b,side*.12,.17,.015);if(slot===0)part(sphere(.09),0x2a8eb8,side*.3,.62,0)}
+ scene.add(g);return g;
+}
 const socket=io(import.meta.env.VITE_SERVER_URL||undefined),others=new Map(),me={x:-2,y:0,z:10,r:Math.PI,vy:0},keys={};
 let room=null,myName='',avatar=chibi(0),yaw=0,pitch=.35,paused=false,slot=0,cameraMode='third',localSolo=false,bot=null,soloEnds=0,soloCaught=false;
-const characterNames=['Doremon','Nobita','Shizuka','Gian','Suneo'];
+const characterNames=['Blue Helper Bot','Bookish Kid','Gentle Friend','Strong Pal','Clever Pal'];
 let selected=0;
 let round={phase:'lobby',endsAt:0,players:[]};
 const cards=[...document.querySelectorAll('.character')];
