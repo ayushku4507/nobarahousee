@@ -49,7 +49,7 @@ io.on('connection',socket=>{
  const leave=()=>{if(!code)return;const old=code;socket.leave(old);removePlayer(old,socket.id);code=null};
  const enter=(c,name,wanted,cb)=>{
   leave();const room=rooms.get(c);if(!room)return cb({ok:false,error:'Room nahi mila'});
-  if(room.size>=5)return cb({ok:false,error:'Room bhar gaya hai (maximum 5 players)'});
+  if(room.size>=5)return cb({ok:false,error:'Room is full (maximum 5 players)'});
   const used=[...room.values()].map(p=>p.slot);
   const requested=Number.isInteger(+wanted)&&wanted!==null&&+wanted>=0&&+wanted<5?+wanted:null;
   if(requested!==null&&used.includes(requested))return cb({ok:false,error:'Yeh character kisi aur ne chun liya hai. Doosra chuno.',taken:used});
