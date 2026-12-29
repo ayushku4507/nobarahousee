@@ -1,6 +1,6 @@
 # Ghar Chhupan
 
-Friends ke saath ek original 3D Japanese home mein ghoomo. Room code share karke 1–5 players tak khel sakte hain. Har room mein five original character slots unique hote hain; server duplicate selection reject karta hai. Characters are procedurally modelled original anime chibis, including a friendly blue helper robot. They are not official Doraemon franchise models.
+Friends ke saath ek original 3D Japanese home mein ghoomo. Room code share karke 2–5 players tak khel sakte hain. Har room mein five original character slots unique hote hain; server duplicate selection reject karta hai. Characters are procedurally modelled original anime chibis, including a friendly blue helper robot. They are not official Doraemon franchise models.
 
 ## Local play
 
@@ -25,7 +25,7 @@ Import the repository into Vercel after the persistent server is live. Build com
 
 ## Prototype status
 
-The ZIP supplied a multiplayer movement prototype with a simple Japanese house. This release adds character selection with unique server-side slots, a responsive lobby, seeker/hider roles, a 90-second round, proximity catching, and win state messages. The house now has a two-storey suburban Japanese silhouette with intersecting red gable roofs, an upstairs window wing, a road and utility poles, a front gate, garden planting, ponds, and a tall solid boundary wall. Its ground floor keeps the furnished Japanese family rooms, shoji screens, and sliding doors. Solo mode adds a house-aware bot at normal player speed. Arrow keys work alongside WASD. `1` and `3` switch first/third person, while `4` shows an isometric house overview and `V` cycles the camera. Internet photo references are listed in [ART_REFERENCES.md](ART_REFERENCES.md); the game geometry and textures are generated in Three.js. Touch controls, sound, rematch, and expanded game rules are future work.
+The ZIP supplied a multiplayer movement prototype with a simple Japanese house. This release adds character selection with unique server-side slots, a responsive lobby, seeker/hider roles, 90-second rounds, a randomly selected seeker each round, hider-only household object disguises (F to cycle/transform, R to restore), proximity tagging, and automatic next-round rotation. The house now has a two-storey suburban Japanese silhouette with intersecting red gable roofs, an upstairs window wing, a road and utility poles, a front gate, garden planting, ponds, and a tall solid boundary wall. Its ground floor keeps the furnished Japanese family rooms, shoji screens, and sliding doors. Solo mode adds a house-aware bot at normal player speed. Arrow keys work alongside WASD. `1` and `3` switch first/third person, while `4` shows an isometric house overview and `V` cycles the camera. Internet photo references are listed in [ART_REFERENCES.md](ART_REFERENCES.md); the game geometry and textures are generated in Three.js. Touch controls, sound, rematch, and expanded game rules are future work.
 
 Run the existing room tests with `npm test`.
 
